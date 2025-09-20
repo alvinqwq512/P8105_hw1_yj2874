@@ -1,0 +1,112 @@
+---
+title: "P8105_hw1_yj2874"
+author: "Alvin Jiao"
+date: "2025-09-20"
+output: github_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, 
+  warning = FALSE)
+```
+
+## Problem 1
+
+```{r}
+# Load Packages
+library(tidyverse)
+library(moderndive)
+
+# Load Data
+data("early_january_weather")
+weather <- early_january_weather
+```
+
+### Brief dataset description
+
+This dataset contains hourly weather observations for early January at NYC’s JFK airport. 
+The variables are: `r paste(names(weather))`. 
+It has `r nrow(weather)` rows and `r ncol(weather)` columns.  
+The mean temperature is `r round(mean(weather$temp, na.rm = TRUE), 1)`°F.
+
+### Temp vs Time Scatterplot
+
+```{r}
+# Plot
+p_temp <- ggplot(weather, aes(x = time_hour, y = temp, color = humid)) +
+  geom_point() +
+  labs(
+    x = "Time (hourly)",
+    y = "Temperature (°F)",
+    color = "Humidity",
+    title = "JFK Early January: Temperature vs. Time, with Humidity"
+  ) 
+
+p_temp
+
+# Save plot to folder
+ggsave(filename = "P8105/temp_vs_time_humid.png", plot = p_temp, width = 7, height = 4.5, dpi = 300)
+
+```
+
+## Problem 2
+
+### Create the dataframe
+```{r}
+# Set a seed so it won't generate different results everytime
+set.seed(100)
+
+# A random sample of size 10 from a standard Normal distribution
+num_1   <- rnorm(10)
+# A logical vector indicating whether elements of the sample are greater than 0
+is_positive  <- num_1 > 0
+# A character vector of length 10
+char_1     <- sample(letters, size = 10, replace = TRUE)
+# A factor vector of length 10, with 3 different factor “levels”
+factor_1   <- factor(sample(c("low", "med", "high"), size = 10,replace = TRUE),
+                       levels = c("low","med","high"))
+
+df <- tibble(
+  num_1,
+  is_positive,
+  char_1,
+  factor_1
+)
+
+df
+
+```
+
+### Try to calculate the mean for each variable
+```{r}
+mean_num_1        <- mean(df %>% pull(num_1))
+mean_logical    <- mean(df %>% pull(is_positive))  
+# The following two will error 
+# mean_char_1 <- (mean(df %>% pull(char_1)))
+# mean_factor_1 <- (mean(df %>% pull(factor_1)))
+```
+
+Numeric: works.
+
+Logical: works; TRUE=1 and FALSE=0, so the mean is the proportion of TRUE.
+
+Character: does not work.
+
+Factor: does not work.
+
+### Use 'as.numeric' to logical, char, and factor
+
+```{r}
+as_numeric_logical <- as.numeric(df$is_positive)  # TRUE->1, FALSE->0
+as_numeric_char    <- as.numeric(df$char_1)     # yields NA with a warning
+as_numeric_factor  <- as.numeric(df$factor_1)   # returns underlying integer codes: low=1, med=2, high=3
+# as_numeric_factor
+```
+
+What happened and why:
+as.numeric(logical) maps FALSE=0 and TRUE=1 and this is why mean(logical) works.
+
+as.numeric(character) produces NA with a warning because plain letters/strings can’t be interpreted as numbers
+
+as.numeric(factor) returns internal integer level codes (here, low=1, med=2, high=3). I think we are able to calculate its mean but the result will only be meaningful if the numbers are organized in order (in this case YES). However, since the level itself is not defined (we don't know what the low, med, high represents), the mean would still be useless.
+
